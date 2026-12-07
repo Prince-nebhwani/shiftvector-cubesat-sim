@@ -1,0 +1,28 @@
+{
+  "spacecraft": {
+    "total_mass_kg": 10.0,
+    "moving_mass_kg": 2.0,
+    "max_rail_offset_cm": 10.0,
+    "max_com_offset_cm": 2.0000000000000004,
+    "nominal_thrust_n": 1.0
+  },
+  "mm_tvc_90deg_slew": {
+    "slew_duration_s": 5.605,
+    "final_angle_deg": 90.1611,
+    "final_angular_vel_deg_s": 0.0,
+    "propellant_used_g": 10.191
+  },
+  "solar_sublimation_plenum": {
+    "peak_pressure_kpa": 341.54,
+    "total_impulse_n_s": 37.08,
+    "propellant_consumed_g": 67.3
+  },
+  "orbital_avoidance_500km": {
+    "delta_v_m_s": 1.0,
+    "delta_a_km": 1.805,
+    "delta_period_s": 2.233,
+    "miss_distance_4_orbits_km": 68.05,
+    "rcs_mass_saved_kg": 1.5,
+    "rcs_mass_saved_pct": 15.0
+  }
+}
