@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShiftVector — CubeSat MM-TVC & Solar Sublimation Simulator</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --border: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #34d399;
+      --amber: #facc15;
+      --pink: #f472b6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      line-height: 1.5;
+      padding: 24px;
+    }
+    header {
+      max-width: 1280px;
+      margin: 0 auto 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+    }
+    h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; }
+    h1 span { color: var(--accent); }
+    .badge {
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .grid {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .kpi-label { color: var(--muted); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-val { font-size: 1.7rem; font-weight: 700; margin-top: 4px; }
+    .kpi-sub { color: var(--muted); font-size: 0.82rem; margin-top: 2px; }
+    .main-split {
+      max-width: 1280px;
+      margin: 0 auto 24px;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 920px) { .main-split { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .card h2 { font-size: 1.05rem; margin-bottom: 14px; color: #e2e8f0; }
+    .control { margin-bottom: 14px; }
+    .control label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .control label strong { color: var(--text); }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    canvas {
+      width: 100%;
+      height: 300px;
+      background: #070b14;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    .charts {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 20px;
+    }
+    .chart-card img {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    .btn {
+      background: var(--accent);
+      color: #082f49;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 6px;
+    }
+    .btn:hover { filter: brightness(1.08); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1><span>ShiftVector</span> CubeSat Simulation</h1>
+      <p style="color: var(--muted); font-size: 0.92rem;">
+        Moving-Mass Thrust Vector Control (MM-TVC) • Solar I₂ Sublimation • 500 km LEO Debris Avoidance
+      </p>
+    </div>
+    <div class="badge">6U CubeSat (10 kg) • 1 N Fixed Thruster</div>
+  </header>
+
+  <section class="grid">
+    <div class="kpi">
+      <div class="kpi-label">COM Shift (r_COM)</div>
+      <div class="kpi-val" id="kpi-com" style="color: var(--accent);">2.00 cm</div>
+      <div class="kpi-sub">Torque: <span id="kpi-torque">0.020 N·m</span></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Bang-Bang Slew Time</div>
+      <div class="kpi-val" id="kpi-slew" style="color: var(--pink);">5.61 s</div>
+      <div class="kpi-sub">Target: <span id="kpi-angle">90°</span> (ω → 0)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Debris Miss Distance</div>
+      <div class="kpi-val" id="kpi-miss" style="color: var(--green);">68.05 km</div>
+      <div class="kpi-sub">Δv = <span id="kpi-dv">1.00 m/s</span> over <span id="kpi-orbits">4</span> orbits</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Plenum Peak Pressure</div>
+      <div class="kpi-val" id="kpi-press" style="color: var(--amber);">341.5 kPa</div>
+      <div class="kpi-sub">RCS Mass Saved: 1.5 kg (15%)</div>
+    </div>
+  </section>
+
+  <section class="main-split">
+    <div class="card">
+      <h2>Interactive Mission Parameters</h2>
+      <div class="control">
+        <label>Moving Battery Mass <strong id="val-mass">2.0 kg</strong></label>
+        <input id="in-mass" type="range" min="0.5" max="4.0" step="0.1" value="2.0" />
+      </div>
+      <div class="control">
+        <label>Rail Offset (±x) <strong id="val-rail">10.0 cm</strong></label>
+        <input id="in-rail" type="range" min="2" max="15" step="0.5" value="10" />
+      </div>
+      <div class="control">
+        <label>Target Slew Angle <strong id="val-angle">90°</strong></label>
+        <input id="in-angle" type="range" min="15" max="180" step="5" value="90" />
+      </div>
+      <div class="control">
+        <label>Phasing Burn Duration <strong id="val-burn">10 s</strong></label>
+        <input id="in-burn" type="range" min="2" max="30" step="1" value="10" />
+      </div>
+      <div class="control">
+        <label>Lead Time (Orbits) <strong id="val-orbits">4</strong></label>
+        <input id="in-orbits" type="range" min="1" max="10" step="1" value="4" />
+      </div>
+      <button class="btn" id="replay-btn">Replay MM-TVC Slew Animation</button>
+    </div>
+
+    <div class="card">
+      <h2>Live 2D Bang-Bang MM-TVC Slew Visualizer</h2>
+      <canvas id="sim-canvas" width="760" height="300"></canvas>
+      <p style="color: var(--muted); font-size: 0.82rem; margin-top: 8px;">
+        Yellow block = sliding 2 kg battery pack on internal rail • Blue arrow = fixed 1 N thruster plume •
+        Flips COM at midpoint to apply counter-torque and brake cleanly to ω = 0.
+      </p>
+    </div>
+  </section>
+
+  <section class="charts">
+    <div class="card chart-card">
+      <h2>Python Simulation: MM-TVC Slew</h2>
+      <img src="results/mm_tvc_slew.svg" alt="MM-TVC Slew Plot" />
+    </div>
+    <div class="card chart-card">
+      <h2>Python Simulation: Solar I₂ Sublimation</h2>
+      <img src="results/solar_sublimation_plenum.svg" alt="Solar Sublimation Plot" />
+    </div>
+    <div class="card chart-card">
+      <h2>Python Simulation: LEO Debris Avoidance</h2>
+      <img src="results/orbital_debris_avoidance.svg" alt="Orbital Avoidance Plot" />
+    </div>
+  </section>
+
+  <script>
+    const M_SAT = 10.0, I_ZZ = 0.10, F_THRUST = 1.0;
+    const MU = 3.986004418e14, R_ORB = 6371000 + 500000;
+    const V0 = Math.sqrt(MU / R_ORB);
+    const T0 = 2 * Math.PI * Math.sqrt(Math.pow(R_ORB, 3) / MU);
+
+    const els = {
+      mass: document.getElementById("in-mass"),
+      rail: document.getElementById("in-rail"),
+      angle: document.getElementById("in-angle"),
+      burn: document.getElementById("in-burn"),
+      orbits: document.getElementById("in-orbits"),
+    };
+
+    let animState = { t: 0, running: true };
+
+    function computeParams() {
+      const mSlide = parseFloat(els.mass.value);
+      const xCm = parseFloat(els.rail.value);
+      const targetDeg = parseFloat(els.angle.value);
+      const burnS = parseFloat(els.burn.value);
+      const nOrbits = parseInt(els.orbits.value, 10);
+
+      document.getElementById("val-mass").textContent = mSlide.toFixed(1) + " kg";
+      document.getElementById("val-rail").textContent = xCm.toFixed(1) + " cm";
+      document.getElementById("val-angle").textContent = targetDeg.toFixed(0) + "°";
+      document.getElementById("val-burn").textContent = burnS.toFixed(0) + " s";
+      document.getElementById("val-orbits").textContent = nOrbits;
+
+      const rCom = (mSlide / M_SAT) * (xCm / 100.0);
+      const tau = rCom * F_THRUST;
+      const alpha = tau / I_ZZ;
+      const targetRad = (targetDeg * Math.PI) / 180.0;
+      const tSwitch = Math.sqrt(targetRad / alpha);
+      const tSlew = 2.0 * tSwitch;
+
+      const dv = (F_THRUST * burnS) / M_SAT;
+      const aNew = 1.0 / (2.0 / R_ORB - Math.pow(V0 + dv, 2) / MU);
+      const tNew = 2 * Math.PI * Math.sqrt(Math.pow(aNew, 3) / MU);
+      const missKm = (nOrbits * V0 * (tNew - T0)) / 1000.0;
+
+      document.getElementById("kpi-com").textContent = (rCom * 100).toFixed(2) + " cm";
+      document.getElementById("kpi-torque").textContent = tau.toFixed(3) + " N·m";
+      document.getElementById("kpi-slew").textContent = tSlew.toFixed(2) + " s";
+      document.getElementById("kpi-angle").textContent = targetDeg.toFixed(0) + "°";
+      document.getElementById("kpi-miss").textContent = missKm.toFixed(2) + " km";
+      document.getElementById("kpi-dv").textContent = dv.toFixed(2) + " m/s";
+      document.getElementById("kpi-orbits").textContent = nOrbits;
+
+      return { alpha, tSwitch, tSlew, targetRad, xCm };
+    }
+
+    function drawFrame() {
+      const canvas = document.getElementById("sim-canvas");
+      const ctx = canvas.getContext("2d");
+      const p = computeParams();
+
+      let theta = p.targetRad, railDir = 0, firing = false;
+      if (animState.t < p.tSwitch) {
+        theta = 0.5 * p.alpha * animState.t * animState.t;
+        railDir = 1;
+        firing = true;
+      } else if (animState.t < p.tSlew) {
+        const dt = animState.t - p.tSwitch;
+        const wMid = p.alpha * p.tSwitch;
+        theta = 0.5 * p.targetRad + wMid * dt - 0.5 * p.alpha * dt * dt;
+        railDir = -1;
+        firing = true;
+      }
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const cx = canvas.width / 2, cy = canvas.height / 2;
+
+      // Target ghost line
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(p.targetRad);
+      ctx.strokeStyle = "rgba(52, 211, 153, 0.3)";
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -120); ctx.stroke();
+      ctx.restore();
+
+      // CubeSat body
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(theta);
+
+      ctx.fillStyle = "#1e293b";
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2.5;
+      ctx.fillRect(-45, -68, 90, 136);
+      ctx.strokeRect(-45, -68, 90, 136);
+
+      // Internal rail
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(-34, 0); ctx.lineTo(34, 0); ctx.stroke();
+
+      // Sliding battery pack
+      const massX = railDir * 24;
+      ctx.fillStyle = "#facc15";
+      ctx.fillRect(massX - 10, -14, 20, 28);
+
+      // Fixed thruster nozzle + plume
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillRect(-10, 68, 20, 12);
+      if (firing) {
+        ctx.fillStyle = "rgba(56, 189, 248, 0.85)";
+        ctx.beginPath();
+        ctx.moveTo(-8, 80); ctx.lineTo(8, 80); ctx.lineTo(0, 124);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+
+      // HUD
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "13px system-ui, sans-serif";
+      const degNow = (theta * 180 / Math.PI).toFixed(1);
+      const phase = animState.t < p.tSwitch ? "ACCEL (+COM)" :
+                    animState.t < p.tSlew ? "COUNTER-TORQUE (-COM)" : "RE-CENTERED (ω = 0)";
+      ctx.fillText(`t = ${Math.min(animState.t, p.tSlew).toFixed(2)} s | θ = ${degNow}° | Phase: ${phase}`, 16, 26);
+
+      if (animState.running) {
+        animState.t += 0.03;
+        if (animState.t > p.tSlew + 1.2) animState.running = false;
+      }
+      requestAnimationFrame(drawFrame);
+    }
+
+    Object.values(els).forEach(el => el.addEventListener("input", () => {
+      animState = { t: 0, running: true };
+    }));
+    document.getElementById("replay-btn").addEventListener("click", () => {
+      animState = { t: 0, running: true };
+    });
+
+    drawFrame();
+  </script>
+</body>
+</html>
