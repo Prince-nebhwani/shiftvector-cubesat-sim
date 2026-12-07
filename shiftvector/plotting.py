@@ -1,5 +1,6 @@
 """Lightweight SVG chart generator (zero external plotting dependencies)."""
 
+from html import escape
 from pathlib import Path
 import numpy as np
 
@@ -43,7 +44,7 @@ def save_line_plot_svg(
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
         f'viewBox="0 0 {width} {height}" style="background:#0f172a;font-family:system-ui,sans-serif;">',
         f'<text x="{width/2:.1f}" y="30" fill="#f8fafc" font-size="17" font-weight="600" '
-        f'text-anchor="middle">{title}</text>',
+        f'text-anchor="middle">{escape(title)}</text>',
     ]
 
     # Grid & axes ticks
@@ -68,12 +69,12 @@ def save_line_plot_svg(
         lx = pad_l + 14 + idx * 210
         ly = pad_t + 18
         lines.append(f'<line x1="{lx}" y1="{ly-4}" x2="{lx+20}" y2="{ly-4}" stroke="{color}" stroke-width="3"/>')
-        lines.append(f'<text x="{lx+26}" y="{ly}" fill="#e2e8f0" font-size="12">{label}</text>')
+        lines.append(f'<text x="{lx+26}" y="{ly}" fill="#e2e8f0" font-size="12">{escape(label)}</text>')
 
-    lines.append(f'<text x="{pad_l+plot_w/2:.1f}" y="{height-14}" fill="#cbd5e1" font-size="13" text-anchor="middle">{x_label}</text>')
+    lines.append(f'<text x="{pad_l+plot_w/2:.1f}" y="{height-14}" fill="#cbd5e1" font-size="13" text-anchor="middle">{escape(x_label)}</text>')
     lines.append(
         f'<text x="20" y="{pad_t+plot_h/2:.1f}" fill="#cbd5e1" font-size="13" text-anchor="middle" '
-        f'transform="rotate(-90 20 {pad_t+plot_h/2:.1f})">{y_label}</text>'
+        f'transform="rotate(-90 20 {pad_t+plot_h/2:.1f})">{escape(y_label)}</text>'
     )
     lines.append("</svg>")
 
