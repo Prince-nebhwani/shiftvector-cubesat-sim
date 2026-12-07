@@ -74,6 +74,8 @@ def main() -> None:
             "propellant_used_g": round(tvc_res.propellant_used_g, 3),
         },
         "solar_sublimation_plenum": {
+            "folded_volume_l": round(cfg.plenum_folded_volume_m3 * 1000.0, 2),
+            "deployed_volume_l": round(sub_res.deployed_volume_l, 2),
             "peak_pressure_kpa": round(sub_res.peak_pressure_kpa, 2),
             "total_impulse_n_s": round(sub_res.total_impulse_n_s, 2),
             "propellant_consumed_g": round(sub_res.propellant_consumed_g, 3),

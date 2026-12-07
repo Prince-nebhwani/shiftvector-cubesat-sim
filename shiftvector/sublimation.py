@@ -10,15 +10,17 @@ GAS_CONSTANT_J_MOL_K = 8.314462618
 
 @dataclass
 class SublimationResult:
-    """Time-series output of the solar accumulator and burst-valve cycle."""
+    """Time-series output of the electrochromic solar accumulator and Kevlar origami plenum."""
 
     time_s: np.ndarray
     window_open: np.ndarray
     valve_open: np.ndarray
+    plenum_volume_l: np.ndarray
     plenum_pressure_kpa: np.ndarray
     propellant_mass_g: np.ndarray
     thrust_n: np.ndarray
     peak_pressure_kpa: float
+    deployed_volume_l: float
     total_impulse_n_s: float
     propellant_consumed_g: float
 
@@ -48,6 +50,7 @@ class SolarSublimationSimulator:
 
         window_open = np.zeros(n_steps, dtype=bool)
         valve_open = np.zeros(n_steps, dtype=bool)
+        volume_m3 = np.zeros(n_steps)
         pressure_kpa = np.zeros(n_steps)
         mass_kg = np.zeros(n_steps)
         thrust_n = np.zeros(n_steps)
@@ -55,6 +58,10 @@ class SolarSublimationSimulator:
         m_gas = 0.0
         total_impulse = 0.0
         r_specific = GAS_CONSTANT_J_MOL_K / self.cfg.iodine_molar_mass_kg_mol
+        v_folded = self.cfg.plenum_folded_volume_m3
+        v_max = self.cfg.plenum_deployed_volume_m3
+        # Kevlar origami bellows unfolds smoothly as vapor pressure reaches ~25 kPa
+        p_deploy_full_pa = 25_000.0
 
         for i, t in enumerate(time_s):
             is_charging = t < charge_duration_s
@@ -75,9 +82,13 @@ class SolarSublimationSimulator:
             )
             dm_sub_dt = p_abs / self.cfg.iodine_sublimation_enthalpy_j_kg
 
-            p_pa = (m_gas * r_specific * self.cfg.plenum_temperature_k) / (
-                self.cfg.plenum_deployed_volume_m3
-            )
+            # Self-consistent Kevlar origami volume expansion with internal gas pressure
+            n_rt = m_gas * r_specific * self.cfg.plenum_temperature_k
+            # First estimate pressure at max volume; if below full deployment, solve smooth expansion
+            p_est = n_rt / v_max
+            deploy_frac = min(1.0, p_est / p_deploy_full_pa) if n_rt > 0.0 else 0.0
+            v_curr = v_folded + deploy_frac * (v_max - v_folded)
+            p_pa = n_rt / v_curr
 
             if not is_charging and p_pa > 0.0:
                 # Choked-flow approximation for diatomic/heavy vapor (gamma ~ 1.3)
@@ -95,6 +106,7 @@ class SolarSublimationSimulator:
                 dm_out_dt = 0.0
                 f_n = 0.0
 
+            volume_m3[i] = v_curr
             pressure_kpa[i] = p_pa / 1000.0
             mass_kg[i] = m_gas
             thrust_n[i] = f_n
@@ -108,10 +120,12 @@ class SolarSublimationSimulator:
             time_s=time_s,
             window_open=window_open,
             valve_open=valve_open,
+            plenum_volume_l=volume_m3 * 1000.0,
             plenum_pressure_kpa=pressure_kpa,
             propellant_mass_g=mass_kg * 1000.0,
             thrust_n=thrust_n,
             peak_pressure_kpa=float(np.max(pressure_kpa)),
+            deployed_volume_l=float(np.max(volume_m3) * 1000.0),
             total_impulse_n_s=float(total_impulse),
             propellant_consumed_g=float(propellant_consumed_g),
         )

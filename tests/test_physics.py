@@ -30,6 +30,8 @@ class TestShiftVectorPhysics(unittest.TestCase):
     def test_solar_sublimation_builds_pressure_and_delivers_impulse(self) -> None:
         sim = SolarSublimationSimulator(self.cfg)
         res = sim.simulate_cycle(charge_duration_s=900.0, burst_duration_s=16.0)
+        self.assertAlmostEqual(res.plenum_volume_l[0], 0.20, places=2)
+        self.assertAlmostEqual(res.deployed_volume_l, 4.00, places=2)
         self.assertGreater(res.peak_pressure_kpa, 100.0)
         self.assertGreater(res.total_impulse_n_s, 10.0)
         self.assertGreater(res.propellant_consumed_g, 10.0)
