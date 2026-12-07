@@ -10,6 +10,7 @@ from shiftvector import (
     SolarSublimationSimulator,
 )
 from shiftvector.plotting import save_line_plot_svg
+from shiftvector.trade_study import run_trade_study
 
 
 def main() -> None:
@@ -76,10 +77,22 @@ def main() -> None:
         "solar_sublimation_plenum": {
             "folded_volume_l": round(cfg.plenum_folded_volume_m3 * 1000.0, 2),
             "deployed_volume_l": round(sub_res.deployed_volume_l, 2),
+            "peak_temperature_k": round(sub_res.peak_temperature_k, 2),
             "peak_pressure_kpa": round(sub_res.peak_pressure_kpa, 2),
             "total_impulse_n_s": round(sub_res.total_impulse_n_s, 2),
             "propellant_consumed_g": round(sub_res.propellant_consumed_g, 3),
         },
+        "trade_study": [
+            {
+                "name": m.name,
+                "attitude_hardware_mass_kg": m.attitude_hardware_mass_kg,
+                "nozzles_or_actuators": m.nozzles_or_actuators,
+                "propellant_per_90deg_slew_g": m.propellant_per_90deg_slew_g,
+                "deep_space_capable": m.deep_space_capable,
+                "high_thrust_tvc_capable": m.high_thrust_tvc_capable,
+            }
+            for m in run_trade_study()
+        ],
         "orbital_avoidance_500km": {
             "delta_v_m_s": round(orb_res.delta_v_m_s, 3),
             "delta_a_km": round(orb_res.delta_a_km, 3),

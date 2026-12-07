@@ -46,9 +46,12 @@ class MMTVCSimulator:
         tau_max = r_com_max * self.cfg.nominal_thrust_n
         alpha_max = tau_max / self.cfg.moment_of_inertia_kg_m2
 
-        # Analytical bang-bang switching time for symmetric acceleration/deceleration
-        t_switch = np.sqrt(target_rad / alpha_max)
-        t_slew_end = 2.0 * t_switch
+        # Closed-form switching time accounting for finite rail traversal t_ramp
+        # Includes (1/6)*alpha_max*t_ramp^2 angle gained during the triangular torque ramp
+        t_ramp = (2.0 * self.cfg.max_rail_offset_m) / self.cfg.rail_speed_m_s
+        theta_rem = max(0.0, target_rad - (1.0 / 6.0) * alpha_max * (t_ramp**2))
+        t_switch = 0.5 * (-t_ramp + np.sqrt(t_ramp**2 + 4.0 * theta_rem / alpha_max))
+        t_slew_end = 2.0 * t_switch + t_ramp
         total_time = t_slew_end + hold_after_s
 
         n_steps = int(round(total_time / dt_s)) + 1
@@ -63,17 +66,22 @@ class MMTVCSimulator:
 
         th = 0.0
         om = 0.0
+        x_m = self.cfg.max_rail_offset_m  # Start pre-positioned at +rail limit
 
         for i, t in enumerate(time_s):
             if t < t_switch:
-                x_m = self.cfg.max_rail_offset_m
+                x_cmd = self.cfg.max_rail_offset_m
                 f_n = self.cfg.nominal_thrust_n
             elif t < t_slew_end:
-                x_m = -self.cfg.max_rail_offset_m
+                x_cmd = -self.cfg.max_rail_offset_m
                 f_n = self.cfg.nominal_thrust_n
             else:
-                x_m = 0.0
+                x_cmd = 0.0
                 f_n = 0.0
+
+            # Finite lead-screw actuator speed
+            max_dx = self.cfg.rail_speed_m_s * dt_s
+            x_m += float(np.clip(x_cmd - x_m, -max_dx, max_dx))
 
             r_com = (self.cfg.moving_mass_kg / self.cfg.total_mass_kg) * x_m
             tau = r_com * f_n

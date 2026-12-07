@@ -6,6 +6,7 @@ import numpy as np
 from .config import CubeSatConfig
 
 GAS_CONSTANT_J_MOL_K = 8.314462618
+STEFAN_BOLTZMANN_W_M2_K4 = 5.670374419e-8
 
 
 @dataclass
@@ -15,10 +16,12 @@ class SublimationResult:
     time_s: np.ndarray
     window_open: np.ndarray
     valve_open: np.ndarray
+    temperature_k: np.ndarray
     plenum_volume_l: np.ndarray
     plenum_pressure_kpa: np.ndarray
     propellant_mass_g: np.ndarray
     thrust_n: np.ndarray
+    peak_temperature_k: float
     peak_pressure_kpa: float
     deployed_volume_l: float
     total_impulse_n_s: float
@@ -50,18 +53,21 @@ class SolarSublimationSimulator:
 
         window_open = np.zeros(n_steps, dtype=bool)
         valve_open = np.zeros(n_steps, dtype=bool)
+        temp_k = np.zeros(n_steps)
         volume_m3 = np.zeros(n_steps)
         pressure_kpa = np.zeros(n_steps)
         mass_kg = np.zeros(n_steps)
         thrust_n = np.zeros(n_steps)
 
         m_gas = 0.0
+        t_curr = self.cfg.initial_temp_k
         total_impulse = 0.0
         r_specific = GAS_CONSTANT_J_MOL_K / self.cfg.iodine_molar_mass_kg_mol
         v_folded = self.cfg.plenum_folded_volume_m3
         v_max = self.cfg.plenum_deployed_volume_m3
-        # Kevlar origami bellows unfolds smoothly as vapor pressure reaches ~25 kPa
         p_deploy_full_pa = 25_000.0
+        # I2 Clausius-Clapeyron reference: P_vap(386.75 K) ~ 12.1 kPa
+        t_ref_k, p_ref_pa = 386.75, 12_100.0
 
         for i, t in enumerate(time_s):
             is_charging = t < charge_duration_s
@@ -80,25 +86,41 @@ class SolarSublimationSimulator:
                 * self.cfg.absorptivity
                 * self.cfg.thermal_efficiency
             )
-            dm_sub_dt = p_abs / self.cfg.iodine_sublimation_enthalpy_j_kg
+            p_rad = (
+                self.cfg.chamber_emissivity
+                * STEFAN_BOLTZMANN_W_M2_K4
+                * self.cfg.window_area_m2
+                * (t_curr**4 - self.cfg.deep_space_temp_k**4)
+            )
 
-            # Self-consistent Kevlar origami volume expansion with internal gas pressure
-            n_rt = m_gas * r_specific * self.cfg.plenum_temperature_k
-            # First estimate pressure at max volume; if below full deployment, solve smooth expansion
+            # Clausius-Clapeyron saturation vapor pressure limit
+            p_sat_pa = p_ref_pa * np.exp(
+                -(self.cfg.iodine_sublimation_enthalpy_j_kg / r_specific)
+                * (1.0 / t_curr - 1.0 / t_ref_k)
+            )
+
+            n_rt = m_gas * r_specific * t_curr
             p_est = n_rt / v_max
             deploy_frac = min(1.0, p_est / p_deploy_full_pa) if n_rt > 0.0 else 0.0
             v_curr = v_folded + deploy_frac * (v_max - v_folded)
             p_pa = n_rt / v_curr
 
+            # Net heat drives temperature first; excess above 310 K sublimates up to P_sat(T)
+            if p_abs > p_rad and p_pa < p_sat_pa and t_curr > 310.0:
+                dm_sub_dt = 0.65 * (p_abs - p_rad) / self.cfg.iodine_sublimation_enthalpy_j_kg
+                q_sensible = 0.35 * (p_abs - p_rad)
+            else:
+                dm_sub_dt = 0.0
+                q_sensible = p_abs - p_rad
+
             if not is_charging and p_pa > 0.0:
-                # Choked-flow approximation for diatomic/heavy vapor (gamma ~ 1.3)
                 gamma_factor = 0.667
                 dm_out_dt = (
                     self.cfg.nozzle_discharge_coeff
                     * self.cfg.nozzle_throat_area_m2
                     * p_pa
                     * gamma_factor
-                    / np.sqrt(r_specific * self.cfg.plenum_temperature_k)
+                    / np.sqrt(r_specific * t_curr)
                 )
                 dm_out_dt = min(dm_out_dt, m_gas / dt_s)
                 f_n = dm_out_dt * self.cfg.exhaust_velocity_m_s
@@ -106,6 +128,7 @@ class SolarSublimationSimulator:
                 dm_out_dt = 0.0
                 f_n = 0.0
 
+            temp_k[i] = t_curr
             volume_m3[i] = v_curr
             pressure_kpa[i] = p_pa / 1000.0
             mass_kg[i] = m_gas
@@ -113,6 +136,10 @@ class SolarSublimationSimulator:
 
             if i < n_steps - 1:
                 m_gas = max(0.0, m_gas + (dm_sub_dt - dm_out_dt) * dt_s)
+                t_curr = max(
+                    self.cfg.deep_space_temp_k,
+                    t_curr + (q_sensible / self.cfg.chamber_heat_capacity_j_k) * dt_s,
+                )
                 total_impulse += f_n * dt_s
 
         propellant_consumed_g = (mass_kg[np.argmax(mass_kg)] - mass_kg[-1]) * 1000.0
@@ -120,10 +147,12 @@ class SolarSublimationSimulator:
             time_s=time_s,
             window_open=window_open,
             valve_open=valve_open,
+            temperature_k=temp_k,
             plenum_volume_l=volume_m3 * 1000.0,
             plenum_pressure_kpa=pressure_kpa,
             propellant_mass_g=mass_kg * 1000.0,
             thrust_n=thrust_n,
+            peak_temperature_k=float(np.max(temp_k)),
             peak_pressure_kpa=float(np.max(pressure_kpa)),
             deployed_volume_l=float(np.max(volume_m3) * 1000.0),
             total_impulse_n_s=float(total_impulse),

@@ -11,6 +11,7 @@ class CubeSatConfig:
     total_mass_kg: float = 10.0
     moving_mass_kg: float = 2.0
     max_rail_offset_m: float = 0.10  # +/- 10 cm internal linear rail
+    rail_speed_m_s: float = 0.20  # Finite lead-screw actuator speed (20 cm/s)
     moment_of_inertia_kg_m2: float = 0.10  # Nominal yaw/pitch inertia
 
     # Fixed main thruster
@@ -28,7 +29,11 @@ class CubeSatConfig:
     iodine_sublimation_enthalpy_j_kg: float = 245_900.0
     plenum_folded_volume_m3: float = 2.0e-4  # 0.2 L at launch (solid I2)
     plenum_deployed_volume_m3: float = 4.0e-3  # 4.0 L deployed origami bellows
-    plenum_temperature_k: float = 380.0  # Solar-heated chamber temperature
+    plenum_temperature_k: float = 380.0  # Nominal reference temperature
+    initial_temp_k: float = 290.0  # Initial orbital soak temperature
+    deep_space_temp_k: float = 3.0
+    chamber_emissivity: float = 0.25  # Aluminized Mylar/Kevlar MLI
+    chamber_heat_capacity_j_k: float = 120.0
     nozzle_discharge_coeff: float = 0.90
     nozzle_throat_area_m2: float = 3.5e-6
 

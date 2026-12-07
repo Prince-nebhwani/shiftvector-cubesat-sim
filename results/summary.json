@@ -7,18 +7,45 @@
     "nominal_thrust_n": 1.0
   },
   "mm_tvc_90deg_slew": {
-    "slew_duration_s": 5.605,
-    "final_angle_deg": 90.1611,
+    "slew_duration_s": 5.635,
+    "final_angle_deg": 90.0114,
     "final_angular_vel_deg_s": 0.0,
-    "propellant_used_g": 10.191
+    "propellant_used_g": 10.245
   },
   "solar_sublimation_plenum": {
     "folded_volume_l": 0.2,
     "deployed_volume_l": 4.0,
-    "peak_pressure_kpa": 341.54,
-    "total_impulse_n_s": 37.08,
-    "propellant_consumed_g": 67.3
+    "peak_temperature_k": 411.01,
+    "peak_pressure_kpa": 37.97,
+    "total_impulse_n_s": 4.38,
+    "propellant_consumed_g": 7.958
   },
+  "trade_study": [
+    {
+      "name": "8-Thruster Cold-Gas RCS",
+      "attitude_hardware_mass_kg": 1.8,
+      "nozzles_or_actuators": 8,
+      "propellant_per_90deg_slew_g": 14.5,
+      "deep_space_capable": true,
+      "high_thrust_tvc_capable": false
+    },
+    {
+      "name": "3-Axis Reaction Wheels + Magnetorquers",
+      "attitude_hardware_mass_kg": 1.15,
+      "nozzles_or_actuators": 6,
+      "propellant_per_90deg_slew_g": 0.0,
+      "deep_space_capable": false,
+      "high_thrust_tvc_capable": false
+    },
+    {
+      "name": "ShiftVector (MM-TVC + Kevlar Origami)",
+      "attitude_hardware_mass_kg": 0.3,
+      "nozzles_or_actuators": 2,
+      "propellant_per_90deg_slew_g": 10.5,
+      "deep_space_capable": true,
+      "high_thrust_tvc_capable": true
+    }
+  ],
   "orbital_avoidance_500km": {
     "delta_v_m_s": 1.0,
     "delta_a_km": 1.805,
