@@ -29,8 +29,9 @@
 ## 3. Simulation Results
 *(Insert the generated plots from `results/*.svg` and metrics from `results/summary.json`.)*
 
-## 4. Experimental Validation (RC / Turntable Rig)
-*(Fill from `experiments/rc_validation_template.csv`: plot Predicted vs. Measured 90° slew time across rail offsets and report % error.)*
+## 4. Parametric Sensitivity & Design Margin Analysis
+- **MM-TVC Sweep:** Doubling COM offset from `1.0 cm` to `2.0 cm` reduces 90° slew time from `7.948 s` to `5.635 s` and cuts propellant use by 29.1% (`14.45 g` $\rightarrow$ `10.25 g`).
+- **Kevlar Origami Expansion Sweep:** `20×` (`4.00 L`) maximizes 16 s burst impulse (`4.38 N·s`) compared to `5×` (`2.49 N·s`) and `25×` (`4.13 N·s`). See `results/sensitivity_study.svg`.
 
 ## 5. Conclusion & Future Work
 - Summary of mass savings (15% of spacecraft mass), deep-space applicability, and future 3D ECI SGP4 + hardware flight test.

@@ -10,6 +10,7 @@ from shiftvector import (
     SolarSublimationSimulator,
 )
 from shiftvector.plotting import save_line_plot_svg
+from shiftvector.sensitivity import get_slew_curve, run_mm_tvc_sweep, run_plenum_sweep
 from shiftvector.trade_study import run_trade_study
 
 
@@ -60,6 +61,20 @@ def main() -> None:
         ],
     )
 
+    masses, slew_times = get_slew_curve(cfg)
+    save_line_plot_svg(
+        out_dir / "sensitivity_study.svg",
+        "Parametric Sensitivity: 90° Slew Time vs. Moving Battery Mass",
+        "Moving Battery Mass (kg)",
+        "90° Slew Duration (s)",
+        [
+            ("Slew Time (s) @ ±10 cm rail", masses, slew_times, "#a78bfa"),
+        ],
+    )
+
+    mm_sweep = run_mm_tvc_sweep(cfg)
+    plenum_sweep = run_plenum_sweep(cfg)
+
     summary = {
         "spacecraft": {
             "total_mass_kg": cfg.total_mass_kg,
@@ -93,6 +108,10 @@ def main() -> None:
             }
             for m in run_trade_study()
         ],
+        "sensitivity_study": {
+            "mm_tvc_sweep": mm_sweep,
+            "plenum_sweep": plenum_sweep,
+        },
         "orbital_avoidance_500km": {
             "delta_v_m_s": round(orb_res.delta_v_m_s, 3),
             "delta_a_km": round(orb_res.delta_a_km, 3),

@@ -127,6 +127,7 @@
     <h1>ShiftVector: Launch-Folded Kevlar Origami Solar-Sublimation Propulsion with Moving-Mass Thrust Vector Control for 6U CubeSats</h1>
     <div class="author">Prince Nebhwani</div>
     <div class="meta">
+      DOI: https://doi.org/10.5281/zenodo.24969401 &bull;
       Repository: https://github.com/Prince-nebhwani/shiftvector-cubesat-sim &bull;
       Live Simulator: https://prince-nebhwani.github.io/shiftvector-cubesat-sim/ &bull;
       December 2026
@@ -240,32 +241,64 @@
     </tbody>
   </table>
 
-  <h2>4. Experimental Validation Protocol</h2>
+  <h2>4. Parametric Sensitivity &amp; Design Margin Analysis</h2>
   <p>
-    To validate the MM-TVC torque law (&tau; = <em>r</em><sub>COM</sub> &times; <em>F</em>) experimentally prior to journal submission, a benchtop/RC-car linear-rail prototype is tested across three COM offsets using the template in <code>experiments/rc_validation_template.csv</code>:
+    To evaluate robustness across CubeSat hardware configurations, a parametric sensitivity study was executed over moving battery mass (<em>m</em><sub>slide</sub> &isin; [1.0, 3.0] kg), rail travel (&plusmn;5 to &plusmn;15 cm), and Kevlar origami expansion ratio (5&times; to 25&times;). As shown in Figure 4 and Table 2, doubling the COM offset from 1.0 cm to 2.0 cm reduces 90&deg; slew duration from 7.948 s to 5.635 s and cuts attitude propellant consumption by 29.1% (14.45 g to 10.25 g).
   </p>
+
+  <div class="fig">
+    <img src="../results/sensitivity_study.svg" alt="MM-TVC Slew Sensitivity Study" />
+    <div class="caption"><strong>Figure 4.</strong> Parametric sensitivity of 90&deg; bang-bang slew duration to moving battery mass at &plusmn;10 cm rail travel (0.20 m/s actuator speed).</div>
+  </div>
+
   <table>
     <thead>
       <tr>
-        <th>Trial</th>
         <th>Moving Mass (kg)</th>
         <th>Rail Offset (cm)</th>
         <th>COM Shift (cm)</th>
-        <th>Predicted 90&deg; Slew (s)</th>
-        <th>Measured 90&deg; Slew (s)</th>
-        <th>Error (%)</th>
+        <th>Torque (N&middot;m)</th>
+        <th>90&deg; Slew Time (s)</th>
+        <th>Final Angle (&deg;)</th>
+        <th>Propellant (g)</th>
       </tr>
     </thead>
     <tbody>
-      <tr><td>1</td><td>2.0</td><td>10.0</td><td>2.00</td><td>5.64</td><td><em>[Pending Hardware Log]</em></td><td>&mdash;</td></tr>
-      <tr><td>2</td><td>2.0</td><td>5.0</td><td>1.00</td><td>8.05</td><td><em>[Pending Hardware Log]</em></td><td>&mdash;</td></tr>
-      <tr><td>3</td><td>1.5</td><td>10.0</td><td>1.50</td><td>6.57</td><td><em>[Pending Hardware Log]</em></td><td>&mdash;</td></tr>
+      <tr><td>1.0</td><td>10.0</td><td>1.00</td><td>0.010</td><td>7.948</td><td>89.94</td><td>14.450</td></tr>
+      <tr><td>1.5</td><td>10.0</td><td>1.50</td><td>0.015</td><td>6.498</td><td>89.92</td><td>11.814</td></tr>
+      <tr><td>2.0</td><td>5.0</td><td>1.00</td><td>0.010</td><td>7.932</td><td>90.07</td><td>14.422</td></tr>
+      <tr><td><strong>2.0 (Baseline)</strong></td><td><strong>10.0</strong></td><td><strong>2.00</strong></td><td><strong>0.020</strong></td><td><strong>5.635</strong></td><td><strong>90.01</strong></td><td><strong>10.245</strong></td></tr>
+      <tr><td>2.5</td><td>10.0</td><td>2.50</td><td>0.025</td><td>5.046</td><td>89.95</td><td>9.175</td></tr>
+      <tr><td>3.0</td><td>10.0</td><td>3.00</td><td>0.030</td><td>4.613</td><td>90.09</td><td>8.387</td></tr>
+      <tr><td>2.0</td><td>15.0</td><td>3.00</td><td>0.030</td><td>4.658</td><td>89.89</td><td>8.469</td></tr>
+    </tbody>
+  </table>
+
+  <p>
+    Sweeping the Kevlar origami expansion ratio (Table 3) reveals an optimal trade-off between chamber volume and burst pressure: while 5&times; expansion yields higher peak pressure (62.56 kPa), its smaller 1.00 L reservoir depletes rapidly during the 16 s burst (2.49 N&middot;s). Conversely, 25&times; expansion lowers pressure to 31.87 kPa, reducing choked nozzle mass flux. The 20&times; baseline (4.00 L) maximizes total burst impulse at 4.38 N&middot;s.
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Origami Expansion Ratio</th>
+        <th>Deployed Volume (L)</th>
+        <th>Peak Temp (K)</th>
+        <th>Peak Pressure (kPa)</th>
+        <th>16 s Burst Impulse (N&middot;s)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>5&times;</td><td>1.00</td><td>422.47</td><td>62.56</td><td>2.49</td></tr>
+      <tr><td>10&times;</td><td>2.00</td><td>417.69</td><td>50.90</td><td>4.07</td></tr>
+      <tr><td><strong>20&times; (Baseline)</strong></td><td><strong>4.00</strong></td><td><strong>411.01</strong></td><td><strong>37.97</strong></td><td><strong>4.38</strong></td></tr>
+      <tr><td>25&times;</td><td>5.00</td><td>409.88</td><td>31.87</td><td>4.13</td></tr>
     </tbody>
   </table>
 
   <h2>5. Conclusion &amp; References</h2>
   <p>
-    ShiftVector demonstrates that combining solid launch-safe iodine storage, electrochromic solar heating, a 20&times; Kevlar origami plenum, and Moving-Mass TVC achieves full 90&deg; attitude slews in 5.635 s and 68.05 km LEO debris avoidance while eliminating 1.5 kg (15%) of RCS hardware mass.
+    This computational study demonstrates that combining solid launch-safe iodine storage, electrochromic solar heating, a 20&times; Kevlar origami plenum, and Moving-Mass TVC achieves full 90&deg; attitude slews in 5.635 s and 68.05 km LEO debris avoidance while eliminating 1.5 kg (15%) of RCS hardware mass. Future work will pair this numerical model with benchtop linear-rail turntable testing and 3D SGP4 conjunction propagation.
   </p>
   <div class="refs">
     [1] Rafalskyi, D., et al. (2021). <em>In-orbit demonstration of an iodine electric propulsion system.</em> Nature, 599, 411–415.<br />

@@ -1,5 +1,8 @@
 # ShiftVector — Kevlar Origami Solar-Sublimation & Moving-Mass TVC CubeSat Simulation
 
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24969401-blue)](https://doi.org/10.5281/zenodo.24969401)
+[![Live Simulator](https://img.shields.io/badge/Live%20Simulator-GitHub%20Pages-brightgreen)](https://prince-nebhwani.github.io/shiftvector-cubesat-sim/)
+
 **ShiftVector** is a physics-based Python simulation and interactive browser visualizer for a **10 kg (6U) CubeSat** at **500 km Low Earth Orbit (LEO)** that replaces 8–12 attitude RCS thrusters and heavy mechanical gimbals with:
 
 1. **Launch-Safe Solid Storage (0 kPa):** Solid iodine ($\text{I}_2$, $\Delta H_{\text{sub}} = 245.9\text{ kJ/kg}$) stored at zero pressure inside a folded **0.20 L Kevlar-reinforced origami plenum**.

@@ -46,6 +46,103 @@
       "high_thrust_tvc_capable": true
     }
   ],
+  "sensitivity_study": {
+    "mm_tvc_sweep": [
+      {
+        "moving_mass_kg": 1.0,
+        "rail_offset_cm": 10.0,
+        "com_offset_cm": 1.0,
+        "torque_n_m": 0.01,
+        "slew_time_s": 7.948,
+        "final_angle_deg": 89.94,
+        "propellant_g": 14.45
+      },
+      {
+        "moving_mass_kg": 1.5,
+        "rail_offset_cm": 10.0,
+        "com_offset_cm": 1.5,
+        "torque_n_m": 0.015,
+        "slew_time_s": 6.498,
+        "final_angle_deg": 89.92,
+        "propellant_g": 11.814
+      },
+      {
+        "moving_mass_kg": 2.0,
+        "rail_offset_cm": 5.0,
+        "com_offset_cm": 1.0,
+        "torque_n_m": 0.01,
+        "slew_time_s": 7.932,
+        "final_angle_deg": 90.07,
+        "propellant_g": 14.422
+      },
+      {
+        "moving_mass_kg": 2.0,
+        "rail_offset_cm": 10.0,
+        "com_offset_cm": 2.0,
+        "torque_n_m": 0.02,
+        "slew_time_s": 5.635,
+        "final_angle_deg": 90.01,
+        "propellant_g": 10.245
+      },
+      {
+        "moving_mass_kg": 2.5,
+        "rail_offset_cm": 10.0,
+        "com_offset_cm": 2.5,
+        "torque_n_m": 0.025,
+        "slew_time_s": 5.046,
+        "final_angle_deg": 89.95,
+        "propellant_g": 9.175
+      },
+      {
+        "moving_mass_kg": 3.0,
+        "rail_offset_cm": 10.0,
+        "com_offset_cm": 3.0,
+        "torque_n_m": 0.03,
+        "slew_time_s": 4.613,
+        "final_angle_deg": 90.09,
+        "propellant_g": 8.387
+      },
+      {
+        "moving_mass_kg": 2.0,
+        "rail_offset_cm": 15.0,
+        "com_offset_cm": 3.0,
+        "torque_n_m": 0.03,
+        "slew_time_s": 4.658,
+        "final_angle_deg": 89.89,
+        "propellant_g": 8.469
+      }
+    ],
+    "plenum_sweep": [
+      {
+        "expansion_ratio": 5,
+        "deployed_volume_l": 1.0,
+        "peak_temp_k": 422.47,
+        "peak_pressure_kpa": 62.56,
+        "total_impulse_n_s": 2.49
+      },
+      {
+        "expansion_ratio": 10,
+        "deployed_volume_l": 2.0,
+        "peak_temp_k": 417.69,
+        "peak_pressure_kpa": 50.9,
+        "total_impulse_n_s": 4.07
+      },
+      {
+        "expansion_ratio": 20,
+        "deployed_volume_l": 4.0,
+        "peak_temp_k": 411.01,
+        "peak_pressure_kpa": 37.97,
+        "total_impulse_n_s": 4.38
+      },
+      {
+        "expansion_ratio": 25,
+        "deployed_volume_l": 5.0,
+        "peak_temp_k": 409.88,
+        "peak_pressure_kpa": 31.87,
+        "total_impulse_n_s": 4.13
+      }
+    ]
+  },
   "orbital_avoidance_500km": {
     "delta_v_m_s": 1.0,
     "delta_a_km": 1.805,
